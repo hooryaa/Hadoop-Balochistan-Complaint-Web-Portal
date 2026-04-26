@@ -1,5 +1,3 @@
-Here’s your **ready-to-copy `README.md` in proper Markdown format** (just paste it directly into GitHub):
-
 ````md
 # 📍 Balochistan Big Data Analytics Project
 
