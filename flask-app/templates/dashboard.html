@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Balochistan Complaints Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0d0d0d 0%, #1a1a1a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-left h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            color: #ffffff;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 5px;
+        }
+
+        .header-left p {
+            color: #bfbfbf;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .user-info {
+            text-align: right;
+            padding-right: 20px;
+            border-right: 1px solid rgba(255, 137, 184, 0.2);
+        }
+
+        .user-info p {
+            color: #ff89b8;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-info span {
+            color: #bfbfbf;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff89b8 0%, #ff9ec6 100%);
+            color: #0d0d0d;
+            box-shadow: 0 10px 30px rgba(255, 137, 184, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(255, 137, 184, 0.4),
+                        0 0 20px rgba(255, 137, 184, 0.5);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #bfbfbf;
+            border: 1.5px solid #bfbfbf;
+        }
+
+        .btn-secondary:hover {
+            color: #ff89b8;
+            border-color: #ff89b8;
+            background: rgba(255, 137, 184, 0.1);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: #1a1a1a;
+            border: 1px solid rgba(255, 137, 184, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #ff89b8 0%, #ff9ec6 100%);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 137, 184, 0.5);
+            box-shadow: 0 15px 40px rgba(255, 137, 184, 0.2);
+        }
+
+        .stat-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stat-label {
+            color: #bfbfbf;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #ff89b8;
+            margin-bottom: 8px;
+        }
+
+        .stat-trend {
+            color: #90EE90;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Charts Section */
+        .charts-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            color: #ffffff;
+            margin-bottom: 25px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 30px;
+            background: linear-gradient(180deg, #ff89b8 0%, #ff9ec6 100%);
+            border-radius: 2px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .chart-card {
+            background: #1a1a1a;
+            border: 1px solid rgba(255, 137, 184, 0.2);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .chart-card h3 {
+            color: #ff89b8;
+            font-size: 16px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 15px;
+        }
+
+        /* Complaints List */
+        .complaints-section {
+            margin-top: 40px;
+        }
+
+        .complaints-list {
+            display: grid;
+            gap: 15px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .complaints-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .complaints-list::-webkit-scrollbar-track {
+            background: rgba(255, 137, 184, 0.1);
+            border-radius: 10px;
+        }
+
+        .complaints-list::-webkit-scrollbar-thumb {
+            background: #ff89b8;
+            border-radius: 10px;
+        }
+
+        .complaint-item {
+            background: #1a1a1a;
+            border: 1px solid rgba(255, 137, 184, 0.2);
+            border-radius: 12px;
+            padding: 18px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .complaint-item:hover {
+            border-color: rgba(255, 137, 184, 0.5);
+            background: rgba(255, 137, 184, 0.05);
+            transform: translateX(5px);
+        }
+
+        .complaint-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .complaint-id {
+            color: #ff89b8;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .complaint-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-pending {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+
+        .status-in-progress {
+            background: rgba(33, 150, 243, 0.2);
+            color: #2196F3;
+        }
+
+        .status-resolved {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+        }
+
+        .complaint-details {
+            color: #bfbfbf;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .complaint-details p {
+            margin: 4px 0;
+        }
+
+        .complaint-department {
+            color: #ff89b8;
+            font-weight: 600;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #bfbfbf;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-left h1 {
+                font-size: 32px;
+            }
+
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <h1>Complaint Portal</h1>
+                <p>Welcome to the Balochistan Complaints Management System</p>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <p>{{ user_name }}</p>
+                    <span>User Account</span>
+                </div>
+                <div class="btn-group">
+                    <a href="{{ url_for('new_complaint') }}" class="btn btn-primary">+ New Complaint</a>
+                    {% if user_name == 'Admin User' %}
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary" style="background: linear-gradient(135deg, #ffc1da 0%, #ffb6c1 100%);">⚙️ Admin Panel</a>
+                    {% endif %}
+                    <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Complaints</div>
+                <div class="stat-value">{{ total_complaints }}</div>
+                <div class="stat-trend">↑ Real-time data</div>
+            </div>
+            {% for status, count in status_count.items() %}
+            <div class="stat-card">
+                <div class="stat-label">{{ status }}</div>
+                <div class="stat-value">{{ count }}</div>
+                <div class="stat-trend">{{ "%.1f"|format((count/total_complaints)*100) }}% of total</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-section">
+            <h2 class="section-title">Analytics Overview</h2>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3>Status Distribution</h3>
+                    <div class="chart-container">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3>By Department</h3>
+                    <div class="chart-container">
+                        <canvas id="departmentChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3>By District</h3>
+                    <div class="chart-container">
+                        <canvas id="districtChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Your Complaints -->
+        <div class="complaints-section">
+            <h2 class="section-title">Your Recent Complaints</h2>
+            {% if user_complaints %}
+            <div class="complaints-list">
+                {% for complaint in user_complaints[:10] %}
+                <a href="{{ url_for('view_complaint', complaint_id=complaint.Complaint_ID) }}" style="text-decoration: none;">
+                    <div class="complaint-item">
+                        <div class="complaint-header">
+                            <span class="complaint-id">ID: {{ complaint.Complaint_ID }}</span>
+                            <span class="complaint-status 
+                                {% if complaint.Status == 'Pending' %}status-pending
+                                {% elif complaint.Status == 'In Progress' %}status-in-progress
+                                {% elif complaint.Status == 'Resolved' %}status-resolved{% endif %}">
+                                {{ complaint.Status }}
+                            </span>
+                        </div>
+                        <div class="complaint-details">
+                            <p><strong class="complaint-department">{{ complaint.Department }}</strong> - {{ complaint.Complaint_Type }}</p>
+                            <p>📍 {{ complaint.District }} | 📅 {{ complaint.Date }}</p>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="loading">No complaints found</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        const CHART_COLORS = {
+            primary: '#ff89b8',
+            secondary: '#ff9ec6',
+            tertiary: '#ffc1da',
+            accent: '#ffc1da',
+        };
+
+        const chartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#bfbfbf',
+                        font: { family: "'Poppins', sans-serif", size: 12 },
+                        padding: 15,
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    titleColor: '#ff89b8',
+                    bodyColor: '#ffffff',
+                    padding: 12,
+                    borderRadius: 8,
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#bfbfbf', font: { size: 11 } },
+                    grid: { color: 'rgba(255, 137, 184, 0.1)' }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: '#bfbfbf', font: { size: 11 } },
+                    grid: { color: 'rgba(255, 137, 184, 0.1)' }
+                }
+            }
+        };
+
+        function loadCharts() {
+            // Status Chart
+            fetch('/api/status')
+                .then(r => r.json())
+                .then(data => {
+                    const ctx = document.getElementById('statusChart')?.getContext('2d');
+                    if (ctx) {
+                        new Chart(ctx, {
+                            type: 'doughnut',
+                            data: {
+                                labels: data.labels,
+                                datasets: [{
+                                    data: data.values,
+                                    backgroundColor: [CHART_COLORS.primary, CHART_COLORS.secondary, CHART_COLORS.tertiary],
+                                    borderColor: '#1a1a1a',
+                                    borderWidth: 2,
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: { ...chartOptions.plugins }
+                            }
+                        });
+                    }
+                });
+
+            // Department Chart
+            fetch('/api/departments')
+                .then(r => r.json())
+                .then(data => {
+                    const ctx = document.getElementById('departmentChart')?.getContext('2d');
+                    if (ctx) {
+                        new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: data.labels,
+                                datasets: [{
+                                    label: 'Complaints',
+                                    data: data.values,
+                                    backgroundColor: CHART_COLORS.primary,
+                                    borderColor: CHART_COLORS.secondary,
+                                    borderWidth: 1,
+                                    borderRadius: 8,
+                                }]
+                            },
+                            options: chartOptions
+                        });
+                    }
+                });
+
+            // District Chart
+            fetch('/api/districts')
+                .then(r => r.json())
+                .then(data => {
+                    const ctx = document.getElementById('districtChart')?.getContext('2d');
+                    if (ctx) {
+                        new Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: data.labels,
+                                datasets: [{
+                                    label: 'Complaints',
+                                    data: data.values,
+                                    backgroundColor: CHART_COLORS.secondary,
+                                    borderColor: CHART_COLORS.primary,
+                                    borderWidth: 1,
+                                    borderRadius: 8,
+                                }]
+                            },
+                            options: chartOptions
+                        });
+                    }
+                })
+                .catch(err => console.error('Chart error:', err));
+        }
+
+        document.addEventListener('DOMContentLoaded', loadCharts);
+    </script>
+</body>
+</html>

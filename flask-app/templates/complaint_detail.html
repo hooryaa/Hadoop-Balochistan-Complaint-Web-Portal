@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complaint Details - Balochistan Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0d0d0d 0%, #1a1a1a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 40px;
+        }
+
+        .header a {
+            color: #ff89b8;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .header a:hover {
+            color: #ffc1da;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            color: #ffffff;
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        .header p {
+            color: #bfbfbf;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .detail-card {
+            background: #1a1a1a;
+            border: 1px solid rgba(255, 137, 184, 0.2);
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .error-message {
+            background: rgba(255, 80, 80, 0.1);
+            border: 1px solid rgba(255, 80, 80, 0.3);
+            color: #ff9999;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 20px;
+        }
+
+        .status-pending {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+
+        .status-in-progress {
+            background: rgba(33, 150, 243, 0.2);
+            color: #2196F3;
+        }
+
+        .status-resolved {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+        }
+
+        .complaint-id {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            color: #ff89b8;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .detail-item {
+            border-bottom: 1px solid rgba(255, 137, 184, 0.1);
+            padding-bottom: 20px;
+        }
+
+        .detail-label {
+            color: #bfbfbf;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .detail-value {
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .timeline {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 137, 184, 0.1);
+        }
+
+        .timeline h3 {
+            color: #ff89b8;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 25px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 30px;
+            margin-bottom: 25px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 6px;
+            width: 12px;
+            height: 12px;
+            background: #ff89b8;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255, 137, 184, 0.3);
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 22px;
+            width: 2px;
+            height: 30px;
+            background: rgba(255, 137, 184, 0.2);
+        }
+
+        .timeline-item:last-child::after {
+            display: none;
+        }
+
+        .timeline-date {
+            color: #bfbfbf;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .timeline-text {
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .btn-container {
+            margin-top: 40px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff89b8 0%, #ff9ec6 100%);
+            color: #0d0d0d;
+            box-shadow: 0 10px 30px rgba(255, 137, 184, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(255, 137, 184, 0.4),
+                        0 0 20px rgba(255, 137, 184, 0.5);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #bfbfbf;
+            border: 1.5px solid #bfbfbf;
+        }
+
+        .btn-secondary:hover {
+            color: #ff89b8;
+            border-color: #ff89b8;
+            background: rgba(255, 137, 184, 0.1);
+        }
+
+        @media (max-width: 600px) {
+            .detail-card {
+                padding: 25px;
+            }
+
+            .detail-row {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .complaint-id {
+                font-size: 20px;
+            }
+
+            .btn-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+            <h1>Complaint Details</h1>
+            <p>Track your complaint status</p>
+        </div>
+
+        <div class="detail-card">
+            {% if error %}
+            <div class="error-message">{{ error }}</div>
+            {% else %}
+            <div class="complaint-id">ID: {{ complaint.Complaint_ID }}</div>
+            
+            <span class="status-badge 
+                {% if complaint.Status == 'Pending' %}status-pending
+                {% elif complaint.Status == 'In Progress' %}status-in-progress
+                {% elif complaint.Status == 'Resolved' %}status-resolved{% endif %}">
+                {{ complaint.Status }}
+            </span>
+
+            {% if is_admin %}
+            <div style="margin-top: 15px; margin-bottom: 25px;">
+                <label style="color: #ff89b8; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-right: 10px;">Update Status:</label>
+                <select id="statusSelect" style="background: #0d0d0d; border: 1px solid rgba(255, 137, 184, 0.2); color: #ffffff; padding: 8px 12px; border-radius: 6px; cursor: pointer;">
+                    <option value="">Select New Status</option>
+                    <option value="Pending" {% if complaint.Status == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="In Progress" {% if complaint.Status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                    <option value="Resolved" {% if complaint.Status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                </select>
+                <button onclick="updateComplaintStatus('{{ complaint.Complaint_ID }}')" style="background: #ff89b8; color: #0d0d0d; padding: 8px 16px; border: none; border-radius: 6px; margin-left: 10px; cursor: pointer; font-weight: 600; transition: all 0.3s ease;">Update</button>
+            </div>
+            {% endif %}
+
+            <div class="detail-row">
+                <div class="detail-item">
+                    <span class="detail-label">Department</span>
+                    <span class="detail-value">{{ complaint.Department }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">District</span>
+                    <span class="detail-value">{{ complaint.District }}</span>
+                </div>
+            </div>
+
+            <div class="detail-row">
+                <div class="detail-item">
+                    <span class="detail-label">Complaint Type</span>
+                    <span class="detail-value">{{ complaint.Complaint_Type }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Submitted Date</span>
+                    <span class="detail-value">{{ complaint.Date }}</span>
+                </div>
+            </div>
+
+            <div class="timeline">
+                <h3>Status Timeline</h3>
+                
+                {% if complaint.Status == 'Resolved' or complaint.Status == 'In Progress' or complaint.Status == 'Pending' %}
+                <div class="timeline-item">
+                    <div class="timeline-date">Day 1</div>
+                    <div class="timeline-text">✓ Complaint Registered</div>
+                </div>
+                {% endif %}
+
+                {% if complaint.Status == 'In Progress' or complaint.Status == 'Resolved' %}
+                <div class="timeline-item">
+                    <div class="timeline-date">Day 2-3</div>
+                    <div class="timeline-text">✓ Under Review by Department</div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">Day 4-7</div>
+                    <div class="timeline-text">✓ Action in Progress</div>
+                </div>
+                {% endif %}
+
+                {% if complaint.Status == 'Resolved' %}
+                <div class="timeline-item">
+                    <div class="timeline-date">Day 8+</div>
+                    <div class="timeline-text">✓ Complaint Resolved</div>
+                </div>
+                {% elif complaint.Status == 'In Progress' %}
+                <div class="timeline-item">
+                    <div class="timeline-date">Expected Soon</div>
+                    <div class="timeline-text">Awaiting Resolution</div>
+                </div>
+                {% else %}
+                <div class="timeline-item">
+                    <div class="timeline-date">Next Steps</div>
+                    <div class="timeline-text">Awaiting Department Review</div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="btn-container">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">← Back to Dashboard</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function updateComplaintStatus(complaintId) {
+            const newStatus = document.getElementById('statusSelect').value;
+            if (!newStatus) {
+                alert('Please select a status');
+                return;
+            }
+
+            fetch(`/admin/update-status/${complaintId}/${newStatus}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✅ Status updated successfully!');
+                    location.reload();
+                } else {
+                    alert('❌ Error: ' + data.error);
+                }
+            })
+            .catch(err => {
+                console.error('Error:', err);
+                alert('Failed to update status');
+            });
+        }
+    </script>
+</body>
+</html>
